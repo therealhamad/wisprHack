@@ -1,0 +1,202 @@
+// Data model for the voice-first operations coordination platform.
+// NOTE: SQLite does not support Prisma enums, so status fields are String
+// columns validated in application code (see src/config/domain.ts + Zod schemas).
+
+generator prisma-client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Factory {
+  id          String   @id @default(cuid())
+  name        String
+  location    String
+  description String
+  createdAt   DateTime @default(now())
+
+  employees Employee[]
+  machines  Machine[]
+  orders    ProductionOrder[]
+  materials Material[]
+  incidents Incident[]
+}
+
+model Employee {
+  id        String  @id @default(cuid())
+  name      String
+  role      String
+  department String
+  phone     String?
+  email     String?
+  isActive  Boolean @default(true)
+
+  factoryId        String
+  factory          Factory             @relation(fields: [factoryId], references: [id])
+  reportedIncidents Incident[]          @relation("ReportedBy")
+  assignedActions  RecommendedAction[] @relation("AssignedTo")
+
+  @@index([factoryId])
+}
+
+model Machine {
+  id                 String    @id @default(cuid())
+  code               String    @unique // human-facing code, e.g. "M3"
+  name               String
+  category           String // CNC, Injection Molding, Assembly, ...
+  status             String // OPERATIONAL | IDLE | UNDER_MAINTENANCE | DOWN | RETIRED
+  location           String?
+  capacityNote       String?
+  lastMaintenanceAt  DateTime?
+  nextMaintenanceDue DateTime?
+
+  factoryId String
+  factory   Factory           @relation(fields: [factoryId], references: [id])
+
+  productionOrders ProductionOrder[]
+  incidents        Incident[]
+
+  @@index([factoryId, status])
+}
+
+model ProductionOrder {
+  id                String    @id @default(cuid())
+  orderNumber       String    @unique
+  productName       String
+  customerName      String?
+  targetQuantity    Int
+  completedQuantity Int       @default(0)
+  plannedStart      DateTime
+  deadline          DateTime
+  status            String // PLANNED | IN_PROGRESS | ON_HOLD | COMPLETED | CANCELLED
+  notes             String?
+
+  machineId String?
+  machine   Machine? @relation(fields: [machineId], references: [id])
+
+  factoryId String
+  factory   Factory @relation(fields: [factoryId], references: [id])
+
+  orderMaterials  OrderMaterial[]
+  incidentLinks   IncidentOrder[]
+
+  @@index([factoryId, status])
+  @@index([deadline])
+}
+
+model Material {
+  id                String  @id @default(cuid())
+  code              String  @unique
+  name              String
+  unit              String // kg, pcs, litres, ...
+  availableQuantity Float
+  reorderLevel      Float
+  leadTimeDays      Int?
+
+  factoryId      String
+  factory        Factory         @relation(fields: [factoryId], references: [id])
+  orderMaterials OrderMaterial[]
+
+  @@index([factoryId])
+}
+
+model OrderMaterial {
+  id               String @id @default(cuid())
+  orderId          String
+  materialId       String
+  requiredQuantity Float
+
+  order    ProductionOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  material Material        @relation(fields: [materialId], references: [id])
+
+  @@unique([orderId, materialId])
+  @@index([materialId])
+}
+
+model Incident {
+  id             String    @id @default(cuid())
+  code           String    @unique // e.g. "INC-0007"
+  title          String
+  category       String // MACHINE_BREAKDOWN | MATERIAL_SHORTAGE | PRODUCTION_DELAY | QUALITY_ISSUE | LABOUR_ISSUE | GENERAL
+  description    String
+  originalUpdate String // verbatim dictated text
+  extractedJson  String? // validated structured extraction snapshot
+  priority       String // LOW | MEDIUM | HIGH | CRITICAL
+  status         String // NEW | UNDER_REVIEW | ACTION_REQUIRED | IN_PROGRESS | RESOLVED
+  reportedCause  String?
+  urgencyReason  String?
+  affectedQty    Int?
+  resolutionNotes String?
+  resolvedAt     DateTime?
+
+  machineId    String?
+  machine      Machine? @relation(fields: [machineId], references: [id])
+  reportedById String?
+  reportedBy   Employee? @relation("ReportedBy", fields: [reportedById], references: [id])
+
+  factoryId String
+  factory   Factory @relation(fields: [factoryId], references: [id])
+
+  affectedOrders IncidentOrder[]
+  actions        RecommendedAction[]
+  activity       ActivityLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([factoryId, status])
+  @@index([category])
+}
+
+model IncidentOrder {
+  id         String  @id @default(cuid())
+  incidentId String
+  orderId    String
+  note       String? // why this order is affected, e.g. "reported by supervisor" vs "resolved from machine"
+
+  incident Incident        @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  order    ProductionOrder @relation(fields: [orderId], references: [id])
+
+  @@unique([incidentId, orderId])
+  @@index([orderId])
+}
+
+model RecommendedAction {
+  id              String    @id @default(cuid())
+  incidentId      String
+  title           String
+  description     String
+  reason          String
+  department      String? // PRODUCTION | MAINTENANCE | INVENTORY | QUALITY | MANAGEMENT
+  priority        String // LOW | MEDIUM | HIGH | CRITICAL
+  approvalStatus  String // PENDING | APPROVED | REJECTED
+  executionStatus String    @default("OPEN") // OPEN | IN_PROGRESS | COMPLETED | CANCELLED
+  effectType      String? // deterministic state change applied on approval
+  effectPayloadJson String? // JSON payload for the effect
+  approvedAt      DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime  @default(now())
+
+  incident  Incident  @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  assigneeId String?
+  assignee  Employee? @relation("AssignedTo", fields: [assigneeId], references: [id])
+
+  @@index([incidentId])
+  @@index([approvalStatus])
+}
+
+model ActivityLog {
+  id            String   @id @default(cuid())
+  incidentId    String?
+  incident      Incident? @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  actor         String
+  action        String
+  previousState String?
+  newState      String?
+  createdAt     DateTime @default(now())
+
+  @@index([incidentId])
+}

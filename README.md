@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Voice-Ops — Voice-First Manufacturing Operations Coordination
 
-## Getting Started
+Transforms a dictated shop-floor update (typed via Wispr Flow) into a structured,
+contextualised operational incident with impact analysis, human-approved actions
+and a traceable shift handover.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, Server Components by default, Server Actions for mutations)
+- TypeScript strict
+- Tailwind CSS 4
+- Prisma 7 + SQLite (driver adapter: `@prisma/adapter-better-sqlite3`)
+- Zod 4 for all runtime/AI-output validation
+- Vitest for business-logic tests
+- AI provider abstraction: OpenAI-compatible API when `OPENAI_API_KEY` is set,
+  deterministic rule-based extractor otherwise (demo never depends on a key)
+
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+npx prisma migrate dev     # apply schema
+npx prisma db seed         # reset demo data
+pnpm dev                   # develop at http://localhost:3000
+pnpm build                 # production build
+pnpm lint                  # eslint
+pnpm test                  # vitest (business logic)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Architecture
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+  app/                  # routes (dashboard route group) + server actions
+  components/           # layout/, ui/, incidents/, dashboard/ (presentational)
+  config/domain.ts      # domain vocabulary, status machines, transitions
+  lib/ai/               # provider abstraction, Zod schemas, rule-based fallback
+  lib/                  # db client, utils
+  services/             # business logic: incidents, impact, actions, handover...
+  types/                # domain types shared across layers
+prisma/                 # schema + seed
+tests/                  # vitest unit tests for business logic
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Key principle: **LLM never computes operational facts.** The AI layer only
+interprets language; all entity resolution, inventory math, availability checks
+and state transitions are deterministic application code (see `src/services/`).
