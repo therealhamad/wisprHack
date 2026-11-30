@@ -29,8 +29,8 @@ export default async function MachinesPage() {
                 <CardContent className="pt-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-sm font-semibold">
-                        {m.code} — {m.name}
+                      <p className="font-mono text-[13px] font-semibold">
+                        {m.code} <span className="font-sans font-medium text-foreground">— {m.name}</span>
                       </p>
                       <p className="text-xs text-muted">
                         {m.category} · {m.location ?? "location unknown"}

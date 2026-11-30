@@ -1,22 +1,37 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #f6f7f8;
+  /* Warm, paper-like light base — not clinical grey */
+  --color-background: #f4f3ef;
   --color-surface: #ffffff;
-  --color-foreground: #18181b;
-  --color-muted: #71717a;
-  --color-faint: #a1a1aa;
-  --color-line: #e4e4e7;
-  --color-accent: #1d4ed8;
-  --color-accent-soft: #eff4ff;
-  --color-ok: #15803d;
-  --color-ok-soft: #ecfdf3;
+  --color-surface-sunken: #faf9f6;
+  --color-foreground: #1c1917;
+  --color-muted: #6f6a62;
+  --color-faint: #a29c92;
+  --color-line: #e5e2da;
+  --color-line-strong: #d4d0c6;
+
+  /* Deep industrial blue */
+  --color-accent: #1e40af;
+  --color-accent-strong: #172e87;
+  --color-accent-soft: #edf2fb;
+
+  /* Control-tower navy (sidebar, headers) */
+  --color-navy: #111d33;
+  --color-navy-raised: #1a2a47;
+  --color-navy-line: #2a3a58;
+  --color-navy-text: #c7d2e4;
+  --color-navy-muted: #8294b3;
+
+  /* Operational state colours */
+  --color-ok: #1a7f37;
+  --color-ok-soft: #eaf6ee;
   --color-warn: #b45309;
-  --color-warn-soft: #fff7e8;
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fef2f2;
-  --color-unknown: #52525b;
-  --color-unknown-soft: #f4f4f5;
+  --color-warn-soft: #fdf3e1;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdeeec;
+  --color-unknown: #57534e;
+  --color-unknown-soft: #f0eee9;
 }
 
 :root {
@@ -30,8 +45,30 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Thin, quiet scrollbars for the industrial look */
+/* Thin, quiet scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #d4d4d8 transparent;
+  scrollbar-color: #cfcabf transparent;
+}
+
+/* Consistent focus treatment across the app */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* Industrial section kicker label */
+.kicker {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+/* Mono identifiers: INC-0001, PO-2041, M3, MAT-002 */
+.mono-id {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.92em;
+  letter-spacing: -0.01em;
 }

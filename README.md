@@ -12,8 +12,11 @@ and a traceable shift handover.
 - Prisma 7 + SQLite (driver adapter: `@prisma/adapter-better-sqlite3`)
 - Zod 4 for all runtime/AI-output validation
 - Vitest for business-logic tests
-- AI provider abstraction: OpenAI-compatible API when `OPENAI_API_KEY` is set,
-  deterministic rule-based extractor otherwise (demo never depends on a key)
+- AI provider abstraction: OpenAI-compatible API (`OPENAI_API_KEY`), Gemini
+  (`GEMINI_API_KEY`, via Google's OpenAI-compatible endpoint), or OpenRouter
+  (`OPENROUTER_API_KEY`); deterministic rule-based extractor as fallback.
+  Set `AI_PROVIDER` to force one; auto-detection order: OpenAI → Gemini →
+  OpenRouter → rules. The demo never depends on a key.
 
 ## Commands
 

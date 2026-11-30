@@ -52,6 +52,7 @@ export default async function IncidentsPage({
   return (
     <div>
       <PageHeader
+        kicker="Operations record"
         title="Incidents"
         description="Every reported operational update, its extracted context and its approved actions."
         actions={
@@ -81,7 +82,7 @@ export default async function IncidentsPage({
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgba(28,25,23,0.05)]">
           <Table>
             <thead>
               <tr>
@@ -99,7 +100,7 @@ export default async function IncidentsPage({
               {incidents.map((i) => (
                 <Tr key={i.id}>
                   <Td>
-                    <Link href={`/incidents/${i.id}`} className="font-medium text-accent hover:underline">
+                    <Link href={`/incidents/${i.id}`} className="font-mono text-[13px] font-semibold text-accent hover:underline">
                       {i.code}
                     </Link>
                     <div className="max-w-sm truncate text-xs text-muted">{i.title}</div>

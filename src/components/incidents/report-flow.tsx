@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, Loader2, Mic, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, Loader2, Mic, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardKicker, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EvidenceBadge } from "@/components/ui/evidence";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -13,12 +13,6 @@ import type { IncidentDraft } from "@/types/domain";
 import { cn } from "@/lib/utils";
 import { createIncidentAction, extractIncidentDraftAction } from "@/app/actions/incidents";
 
-const EXAMPLES = [
-  "Machine 3 has stopped because the bearing overheated. The 500-unit order for Friday is affected. We have another machine available, but maintenance needs to inspect it before we move production.",
-  "We are running short of 20 mm steel rod, only a few kilograms left. The gearbox shaft order will not finish without buying more.",
-  "Second shift operator is absent today, so the lathe is running with one person. Output will be lower and the shaft order may slip.",
-  "Quality rejected around 60 housings this morning because of porosity. The caliper housing order needs rework before dispatch.",
-];
 
 interface EmployeeOption {
   id: string;
@@ -103,67 +97,70 @@ export function ReportFlow({ employees }: { employees: EmployeeOption[] }) {
   }
 
   if (step === "input") {
+    const chars = text.trim().length;
+    const minChars = 15;
+    const ready = chars >= minChars;
     return (
-      <div className="space-y-4">
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Mic size={15} className="text-accent" />
+      <div>
+          <Card accent="accent">
+            <div className="border-b border-line bg-navy px-5 py-3.5 text-white rounded-t-lg">
+              <p className="kicker text-navy-muted">Voice-first incident reporting</p>
+              <p className="mt-0.5 flex items-center gap-2 text-sm font-semibold">
+                <Mic size={15} className="text-accent-soft" />
                 Dictate your operational update
-              </CardTitle>
-              <CardDescription>
-                Start Wispr Flow anywhere on this page and speak naturally — machine issues, delays,
-                shortages, quality problems. Then submit the dictated text.
-              </CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              rows={7}
-              placeholder="e.g. Machine 3 has stopped because the bearing overheated. The 500-unit order for Friday is affected. We have another machine available, but maintenance needs to inspect it before we move production."
-              className="w-full resize-y rounded-lg border border-line bg-background px-4 py-3 text-sm leading-relaxed placeholder:text-faint focus:border-accent focus:outline-none"
-            />
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-muted">
-                {text.trim().length} characters · dictation lands here as normal text
               </p>
-              <Button onClick={submitDictation} disabled={pending || text.trim().length < 15}>
-                {pending ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
-                {pending ? "Analysing update…" : "Analyse update"}
-              </Button>
             </div>
-            {error ? (
-              <p className="mt-3 flex items-center gap-1.5 text-xs text-danger">
-                <AlertTriangle size={13} /> {error}
-              </p>
-            ) : null}
-          </CardContent>
-        </Card>
+            <CardContent className="pt-4">
+              <ol className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+                <li className="flex items-center gap-1.5">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-accent-soft font-mono text-[10px] font-semibold text-accent">1</span>
+                  Start <span className="font-medium text-foreground">Wispr Flow</span> anywhere on this page
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-accent-soft font-mono text-[10px] font-semibold text-accent">2</span>
+                  Speak naturally — machines, delays, shortages, quality
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-accent-soft font-mono text-[10px] font-semibold text-accent">3</span>
+                  Submit the dictated text for analysis
+                </li>
+              </ol>
 
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>Example updates to try</CardTitle>
-              <CardDescription>Click one to load it into the dictation box.</CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent className="grid gap-2">
-            {EXAMPLES.map((ex, i) => (
-              <button
-                key={i}
-                onClick={() => setText(ex)}
-                className="rounded-lg border border-line bg-background px-4 py-3 text-left text-sm text-muted transition-colors hover:border-accent/40 hover:text-foreground"
-              >
-                “{ex}”
-              </button>
-            ))}
-          </CardContent>
-        </Card>
-      </div>
-    );
+              <div className="relative">
+                <textarea
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  rows={9}
+                  placeholder="e.g. Machine 3 has stopped because the bearing overheated. The 500-unit order for Friday is affected. We have another machine available, but maintenance needs to inspect it before we move production."
+                  className="w-full resize-y rounded-md border border-line-strong bg-surface-sunken px-4 py-3.5 text-[15px] leading-relaxed shadow-inner placeholder:text-faint focus:border-accent focus:bg-surface focus:outline-none"
+                />
+                {pending ? (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-md bg-surface/90 text-center">
+                    <Loader2 size={20} className="animate-spin text-accent" />
+                    <p className="text-xs font-medium">Analysing update — extracting incident details…</p>
+                    <p className="text-[11px] text-faint">Matching machines, orders and materials against factory records</p>
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                <p className={cn("font-mono text-[11px]", ready ? "text-ok" : "text-faint")}>
+                  {chars} characters{!ready ? ` · minimum ${minChars}` : " · ready"}
+                </p>
+                <Button size="lg" onClick={submitDictation} disabled={pending || !ready}>
+                  {pending ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
+                  {pending ? "Analysing…" : "Analyse update"}
+                </Button>
+              </div>
+              {error ? (
+                <p className="mt-3 flex items-center gap-1.5 rounded-md border border-danger/25 bg-danger-soft px-3 py-2 text-xs text-danger">
+                  <AlertTriangle size={13} className="shrink-0" /> {error}
+                </p>
+              ) : null}
+            </CardContent>
+          </Card>
+    </div>
+  );
   }
 
   // ---- review step ----
@@ -363,20 +360,17 @@ export function ReportFlow({ employees }: { employees: EmployeeOption[] }) {
         </div>
       </div>
 
-      <div className="hidden">
-        <ArrowRight size={0} />
-      </div>
     </div>
   );
 }
 
 const inputClass =
-  "w-full rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-accent focus:outline-none";
+  "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] focus:border-accent focus:outline-none";
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted">{label}</span>
+      <span className="kicker mb-1.5 block">{label}</span>
       {children}
       {hint ? <span className="mt-1 block text-[11px] text-faint">{hint}</span> : null}
     </label>
@@ -385,7 +379,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 function radioRow(active: boolean): string {
   return cn(
-    "flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors",
+    "flex cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2 text-[13px] transition-colors",
     active ? "border-accent bg-accent-soft" : "border-line hover:bg-unknown-soft",
   );
 }

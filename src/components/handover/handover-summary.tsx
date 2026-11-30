@@ -19,7 +19,7 @@ export function HandoverSummary({ summary }: { summary: string }) {
 
   return (
     <div>
-      <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-lg border border-line bg-background px-4 py-3 font-mono text-xs leading-relaxed">
+      <pre className="max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-line-strong bg-surface-sunken px-4 py-3 font-mono text-xs leading-relaxed">
         {summary}
       </pre>
       <div className="mt-3">

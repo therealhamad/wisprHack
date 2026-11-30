@@ -19,7 +19,7 @@ export default async function InventoryPage() {
       {materials.length === 0 ? (
         <EmptyState title="No materials recorded" />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgba(28,25,23,0.05)]">
           <Table>
             <thead>
               <tr>
@@ -43,7 +43,7 @@ export default async function InventoryPage() {
                 return (
                   <Tr key={m.id}>
                     <Td>
-                      <p className="font-medium">{m.code}</p>
+                      <p className="font-mono text-[13px] font-semibold">{m.code}</p>
                       <p className="text-xs text-muted">{m.name}</p>
                     </Td>
                     <Td className="text-sm">{m.availableQuantity} {m.unit}</Td>

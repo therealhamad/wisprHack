@@ -1,11 +1,14 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 export function PageHeader({
+  kicker,
   title,
   description,
   actions,
   className,
 }: {
+  kicker?: string;
   title: string;
   description?: string;
   actions?: React.ReactNode;
@@ -14,8 +17,9 @@ export function PageHeader({
   return (
     <div className={cn("mb-6 flex flex-wrap items-start justify-between gap-3", className)}>
       <div>
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        {description ? <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p> : null}
+        {kicker ? <p className="kicker mb-1">{kicker}</p> : null}
+        <h1 className="text-lg font-semibold tracking-tight">{title}</h1>
+        {description ? <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
     </div>
@@ -36,7 +40,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface px-6 py-12 text-center",
+        "flex flex-col items-center justify-center rounded-lg border border-dashed border-line-strong bg-surface-sunken px-6 py-10 text-center",
         className,
       )}
     >
@@ -46,6 +50,14 @@ export function EmptyState({
     </div>
   );
 }
+
+const STAT_TONES = {
+  neutral: { text: "text-foreground", rule: "bg-line-strong" },
+  ok: { text: "text-ok", rule: "bg-ok" },
+  warn: { text: "text-warn", rule: "bg-warn" },
+  danger: { text: "text-danger", rule: "bg-danger" },
+  info: { text: "text-accent", rule: "bg-accent" },
+} as const;
 
 export function StatCard({
   label,
@@ -57,28 +69,25 @@ export function StatCard({
   label: string;
   value: React.ReactNode;
   hint?: string;
-  tone?: "neutral" | "ok" | "warn" | "danger" | "info";
+  tone?: keyof typeof STAT_TONES;
   href?: string;
 }) {
-  const toneClasses = {
-    neutral: "text-foreground",
-    ok: "text-ok",
-    warn: "text-warn",
-    danger: "text-danger",
-    info: "text-accent",
-  } as const;
+  const t = STAT_TONES[tone];
   const inner = (
-    <div className="rounded-xl border border-line bg-surface px-5 py-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors h-full">
-      <p className="text-xs font-medium text-muted">{label}</p>
-      <p className={cn("mt-1 text-2xl font-semibold tracking-tight", toneClasses[tone])}>{value}</p>
-      {hint ? <p className="mt-1 text-xs text-faint">{hint}</p> : null}
+    <div className="relative h-full overflow-hidden rounded-lg border border-line bg-surface px-4 py-3.5 shadow-[0_1px_2px_rgba(28,25,23,0.05)]">
+      <span className={cn("absolute inset-x-0 top-0 h-0.5", t.rule)} />
+      <p className="text-[11px] font-medium uppercase tracking-wide text-muted">{label}</p>
+      <p className={cn("mt-1.5 font-mono text-[26px] font-semibold leading-none tracking-tight", t.text)}>
+        {value}
+      </p>
+      {hint ? <p className="mt-1.5 text-[11px] leading-snug text-faint">{hint}</p> : null}
     </div>
   );
   if (href) {
     return (
-      <a href={href} className="block hover:border-muted/40 rounded-xl">
+      <Link href={href} className="block rounded-lg transition-shadow hover:shadow-[0_2px_8px_rgba(28,25,23,0.08)]">
         {inner}
-      </a>
+      </Link>
     );
   }
   return inner;

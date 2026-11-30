@@ -54,7 +54,7 @@ export default async function IncidentDetailPage({ params }: { params: Promise<{
 
   return (
     <div>
-      <Link href="/incidents" className="mb-4 inline-flex items-center gap-1.5 text-xs text-muted hover:text-foreground">
+      <Link href="/incidents" className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground">
         <ArrowLeft size={13} /> All incidents
       </Link>
 

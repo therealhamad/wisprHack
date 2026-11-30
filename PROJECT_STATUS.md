@@ -8,8 +8,11 @@
 - `pnpm build` passes; lint config from scaffold.
 - Decision: SQLite instead of Postgres for the prototype (zero external services,
   identical Prisma API; swap `datasource` + adapter to move to Postgres).
-- Decision: AI provider abstraction with deterministic rule-based extractor as
-  first-class fallback — no API key is required for the demo.
+- Decision: AI provider abstraction (OpenAI-compatible protocol) with three
+  providers — OpenAI, Gemini, OpenRouter — plus a deterministic rule-based
+  extractor as first-class fallback; no API key is required for the demo.
+  `AI_PROVIDER` env var forces a provider; invalid/failed LLM output always
+  degrades gracefully to rules with a UI warning.
 
 ## Phase 1 — Design system & app shell ✅
 - Design tokens in `src/app/globals.css` (light industrial theme).
@@ -58,6 +61,32 @@
 - E2E scenario walkthroughs verified against the running app (breakdown +
   material shortage), including dashboard/handover reflection.
 - Known issues listed below.
+
+## Phase 8 — UI refinement: premium industrial operations cockpit ✅
+- New warm light-mode token system (`src/app/globals.css`): paper background,
+  deep-blue accent, navy control-tower surfaces, Geist Mono for operational
+  identifiers (INC-/PO-/M-/MAT- codes).
+- Rebuilt UI kit: Card with accent top-rule variant + kicker labels, dot-style
+  StatusBadge/StatusPill, tighter radii (rounded-lg/md), refined buttons
+  (incl. navy variant), tables with sunken header rows and min-width (no
+  column clipping), StatCard with mono numerals and top rule.
+- Navy sidebar: distinct control-tower identity, active item = raised row +
+  accent bar; verified exact-match for `/` and prefix match for sections;
+  mobile top bar with pill nav.
+- Dashboard redesigned around operational awareness: stat strip → critical
+  alerts (severity bars, navigable) → machine status board (per-machine state
+  tiles with load + service dates) → incident feed table → delivery exposure
+  with urgency meters + audit-trail timeline.
+- Incident reporting redesigned as a voice-first workspace: navy header,
+  3-step Wispr Flow instructions, focused textarea with inner shadow and
+  ready-state counter, processing overlay, example dictation chips, and a
+  "What the system identifies" context panel. No fake microphone UI.
+- Consistency pass across incidents list/detail, production, machines,
+  inventory, handover, settings: mono identifiers, refined form fields,
+  rounded-lg surfaces, consistent empty/error/loading states.
+- Verified: tsc clean, eslint clean, 33/33 tests pass, production build OK,
+  all routes 200, active-nav/machine-board/alerts/report-workspace markers
+  confirmed in rendered HTML, demo data re-seeded to clean state.
 
 ## Known limitations
 - Single-tenant demo: no auth/users beyond seeded employees (actor names are

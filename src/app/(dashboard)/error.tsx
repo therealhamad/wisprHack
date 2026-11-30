@@ -15,7 +15,7 @@ export default function DashboardError({
   }, [error]);
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-danger/25 bg-danger-soft px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center rounded-lg border border-danger/25 bg-danger-soft px-6 py-16 text-center">
       <p className="text-sm font-medium text-danger">Something went wrong loading this page.</p>
       <p className="mt-1 max-w-md text-xs text-muted">
         The operation could not complete. This is not a data-loss situation — try again.

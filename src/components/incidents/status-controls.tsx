@@ -73,7 +73,7 @@ export function IncidentStatusControls({ incidentId, currentStatus }: Props) {
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
             placeholder="What was done to resolve this incident?"
-            className="w-full rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-accent focus:outline-none"
+            className="w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] focus:border-accent focus:outline-none"
           />
           <div className="flex gap-2">
             <Button size="sm" onClick={() => change("RESOLVED", notes)} disabled={pending || !notes.trim()}>

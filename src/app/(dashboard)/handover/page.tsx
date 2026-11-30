@@ -33,7 +33,7 @@ export default async function HandoverPage() {
               data.unresolvedIncidents.map((i) => (
                 <div key={i.code} className="rounded-lg border border-line p-3 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{i.code}</span>
+                    <span className="font-mono text-[13px] font-semibold">{i.code}</span>
                     <PriorityBadge priority={i.priority} />
                     <StatusBadge status={i.status} />
                     {i.machineCode ? <Badge tone="neutral">{i.machineCode}</Badge> : null}
@@ -60,7 +60,7 @@ export default async function HandoverPage() {
               data.ordersAtRisk.map((o) => (
                 <div key={o.orderNumber} className="rounded-lg border border-line p-3 text-sm">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{o.orderNumber}</span>
+                    <span className="font-mono text-[13px] font-semibold">{o.orderNumber}</span>
                     <StatusBadge status={o.status} />
                     {o.machineCode ? <Badge tone="neutral">machine {o.machineCode}</Badge> : null}
                   </div>

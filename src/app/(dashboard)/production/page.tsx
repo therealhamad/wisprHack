@@ -19,7 +19,7 @@ export default async function ProductionPage() {
       {orders.length === 0 ? (
         <EmptyState title="No production orders" description="Seed the database to load demo orders." />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-[0_1px_2px_rgba(28,25,23,0.05)]">
           <Table>
             <thead>
               <tr>
@@ -45,7 +45,7 @@ export default async function ProductionPage() {
                 return (
                   <Tr key={o.id}>
                     <Td>
-                      <p className="font-medium">{o.orderNumber}</p>
+                      <p className="font-mono text-[13px] font-semibold">{o.orderNumber}</p>
                       <p className="text-xs text-muted">{o.productName}</p>
                     </Td>
                     <Td className="text-xs">{o.customerName ?? "—"}</Td>

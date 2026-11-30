@@ -61,7 +61,7 @@ export function ActionCard({ action, employees }: Props) {
   const isCompleted = action.executionStatus === "COMPLETED";
 
   return (
-    <div className={cn("rounded-xl border p-4", isPending ? "border-warn/30 bg-warn-soft/40" : "border-line bg-surface")}>
+    <div className={cn("rounded-lg border p-4", isPending ? "border-warn/30 bg-warn-soft/40" : "border-line bg-surface")}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-medium">{action.title}</p>
@@ -159,4 +159,4 @@ export function ActionCard({ action, employees }: Props) {
   );
 }
 
-const fieldClass = "w-full rounded-lg border border-line bg-background px-3 py-2 text-sm focus:border-accent focus:outline-none";
+const fieldClass = "w-full rounded-md border border-line-strong bg-surface px-3 py-2 text-[13px] focus:border-accent focus:outline-none";
