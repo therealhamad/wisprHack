@@ -88,6 +88,54 @@
   all routes 200, active-nav/machine-board/alerts/report-workspace markers
   confirmed in rendered HTML, demo data re-seeded to clean state.
 
+## Phase 9 — Gamified operations cockpit (implementable subset) ✅
+- New deps (each justified): sonner (toasts), recharts (charts),
+  @radix-ui/react-alert-dialog (consequential-action confirmations),
+  @radix-ui/react-tooltip (accessible tooltips).
+- shadcn-style wrappers on our own tokens: AlertDialog, Tooltip, Toaster
+  (src/components/ui/).
+- New dashboard sections, all from real data:
+  - Order-completion ring (aggregate active-order quantities) with an honest
+    "shift-level tracking not recorded" note (no per-shift logs in schema).
+  - Operational objectives panel: outstanding/approved actions + open
+    incident follow-ups, linked to incidents, with deterministic progress
+    notes computed from linked order quantities; pending items visibly
+    "needs approval".
+  - Machine status board upgraded: clickable tiles → new /machines/[id]
+    detail page (orders, incident history, profile); open-incident indicator
+    with accessible tooltip per machine.
+  - Resolution-consistency heatmap (8 weeks, incident resolved/day) with
+    legend and an explicit note that handovers/on-time/output are not
+    recorded and therefore not shown.
+  - Reported-vs-resolved incident flow chart (Recharts, 14 days) — honest
+    substitute for the production trend chart (no time-series output data).
+  - Activity feed upgraded to a typed icon timeline (reported / approved /
+    rejected / reassigned / resolved / machine events).
+- Handover copy now confirms via toast; action approve/reject/complete use
+  AlertDialog confirmations + success/error toasts; incident status changes
+  toast on success/failure.
+- Explicitly deferred (requires schema/backend work, documented in chat):
+  per-shift production logs & shift progress targets, production trend /
+  machine utilisation charts, handover completion records, action
+  dependencies, on-time delivery tracking.
+- Verified: tsc, eslint, 33/33 tests, production build (incl. new route),
+  e2e scenario script (approvals/rejections/guards intact), all routes 200,
+  demo data re-seeded.
+
+## Phase 10 — Packaging: env template, docs, Docker ✅
+- `.env.example` documenting every variable (DB, AI providers, AI_PROVIDER selector).
+- README rewritten: quick start, env table, Docker instructions, 2-minute demo
+  walkthrough, commands, architecture, testing, limitations.
+- Docker: multi-stage Dockerfile (node:22-slim + openssl + native-build deps),
+  docker-compose.yml with a persistent volume for the SQLite file, entrypoint that
+  runs `prisma migrate deploy` + seeds only when the DB is empty (restarts never
+  wipe data), AI keys passed through from host .env.
+- Fix found via containerised build: DB-backed pages were being prerendered with
+  build-time data — all data-backed routes are now `force-dynamic` (correctness fix,
+  also required for a clean Docker build).
+- Verified live: `docker compose up --build` → migrate → seed-once → all pages 200
+  with live data; container restart skips seeding and preserves data.
+
 ## Known limitations
 - Single-tenant demo: no auth/users beyond seeded employees (actor names are
   session constants).

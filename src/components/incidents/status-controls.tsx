@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   INCIDENT_STATUS_TRANSITIONS,
@@ -35,10 +36,12 @@ export function IncidentStatusControls({ incidentId, currentStatus }: Props) {
       });
       if (!res.ok) {
         setError(res.error ?? "Status change failed.");
+        toast.error(`Status change failed: ${res.error ?? "unknown error"}`);
         return;
       }
       setResolving(false);
       setNotes("");
+      toast.success(`Incident moved to ${newStatus.replace(/_/g, " ").toLowerCase()}`);
       router.refresh();
     });
   }

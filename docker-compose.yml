@@ -1,0 +1,23 @@
+services:
+  app:
+    build: .
+    container_name: ironhide
+    ports:
+      - "3000:3000"
+    environment:
+      # SQLite lives on a named volume so data survives container rebuilds.
+      DATABASE_URL: file:/data/ironhide.db
+      # AI provider (optional) — values come from your host .env if present.
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+    volumes:
+      - ironhide-data:/data
+    restart: unless-stopped
+
+volumes:
+  ironhide-data:

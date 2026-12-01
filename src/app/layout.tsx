@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Floorpulse — voice-first operations coordination",
+  title: "IronHide — voice-first operations coordination",
   description:
     "Turn dictated shop-floor updates into structured incidents with impact analysis and human-approved actions.",
 };

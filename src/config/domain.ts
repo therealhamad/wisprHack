@@ -102,5 +102,5 @@ export const STATUS_LABELS: Record<string, string> = {
   ...Object.fromEntries(INCIDENT_STATUSES.map((s) => [s, s.replace(/_/g, " ").toLowerCase()])),
 };
 
-export const APP_NAME = "Floorpulse";
+export const APP_NAME = "Ironhide";
 export const APP_TAGLINE = "Voice-first operations coordination";

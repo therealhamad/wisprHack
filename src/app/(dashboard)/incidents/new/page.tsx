@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { PageHeader } from "@/components/ui/page";
 import { listEmployees } from "@/services/incident-service";
 import { ReportFlow } from "@/components/incidents/report-flow";

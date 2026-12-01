@@ -150,7 +150,7 @@ function createOpenRouterProvider(): IncidentExtractionProvider | null {
   const model = process.env.OPENROUTER_MODEL ?? "openai/gpt-4o-mini";
   return new OpenAICompatibleProvider("openrouter", apiKey, baseUrl, model, {
     "HTTP-Referer": "http://localhost:3000",
-    "X-Title": "Floorpulse",
+    "X-Title": "Ironhide",
   });
 }
 

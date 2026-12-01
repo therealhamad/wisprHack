@@ -3,9 +3,20 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, Pencil, ThumbsDown, X } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/ui/status-badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { RecommendedActionView } from "@/types/domain";
 import { cn } from "@/lib/utils";
 import { completeActionAction, decideActionAction } from "@/app/actions/incidents";
@@ -36,10 +47,16 @@ export function ActionCard({ action, employees }: Props) {
       });
       if (!res.ok) {
         setError(res.error ?? "Decision failed.");
+        toast.error(`Decision failed: ${res.error ?? "unknown error"}`);
         return;
       }
       setConfirming(null);
       setEditing(false);
+      if (decision === "APPROVED") {
+        toast.success(`Action approved — ${res.effectSummary ?? "state change applied"}`);
+      } else {
+        toast.info("Action rejected — no operational data was changed");
+      }
       router.refresh();
     });
   }
@@ -50,8 +67,10 @@ export function ActionCard({ action, employees }: Props) {
       const res = await completeActionAction(action.id, "Priya Nair");
       if (!res.ok) {
         setError(res.error ?? "Could not complete action.");
+        toast.error(`Could not complete action: ${res.error ?? "unknown error"}`);
         return;
       }
+      toast.success(`Completed: ${action.title}`);
       router.refresh();
     });
   }
@@ -81,7 +100,7 @@ export function ActionCard({ action, employees }: Props) {
         </p>
       ) : null}
 
-      {action.approvalStatus === "APPROVED" && action.effectSummary ? (
+      {isApproved && action.effectSummary ? (
         <p className="mt-2 rounded-md bg-ok-soft px-2.5 py-1.5 text-[11px] text-ok">Applied: {action.effectSummary}</p>
       ) : null}
       {isCompleted ? (
@@ -111,38 +130,59 @@ export function ActionCard({ action, employees }: Props) {
                 </Button>
               </div>
             </div>
-          ) : confirming ? (
-            <div className="rounded-lg border border-line bg-surface p-3">
-              <p className="text-xs text-muted">
-                {confirming === "approve"
-                  ? "Approving will apply this action's state change to factory records immediately."
-                  : "Rejecting records the decision without changing any operational data."}
-              </p>
-              <div className="mt-2 flex gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => decide(confirming === "approve" ? "APPROVED" : "REJECTED")}
-                  disabled={pending}
-                >
-                  {pending ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
-                  Confirm {confirming}
-                </Button>
-                <Button size="sm" variant="secondary" onClick={() => setConfirming(null)} disabled={pending}>
-                  Cancel
-                </Button>
-              </div>
-            </div>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={() => setConfirming("approve")} disabled={pending}>
-                <Check size={13} /> Approve
-              </Button>
+              <AlertDialog open={confirming === "approve"} onOpenChange={(o) => !o && setConfirming(null)}>
+                <Button size="sm" onClick={() => setConfirming("approve")} disabled={pending}>
+                  <Check size={13} /> Approve
+                </Button>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Approve “{action.title}”?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Approving applies this action&apos;s state change to factory records immediately and
+                      records the decision in the incident history.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => decide("APPROVED")} disabled={pending}>
+                      {pending ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
+                      Confirm approval
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
               <Button size="sm" variant="secondary" onClick={() => setEditing(true)} disabled={pending}>
                 <Pencil size={13} /> Edit & approve
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => setConfirming("reject")} disabled={pending}>
-                <ThumbsDown size={13} /> Reject
-              </Button>
+
+              <AlertDialog open={confirming === "reject"} onOpenChange={(o) => !o && setConfirming(null)}>
+                <Button size="sm" variant="ghost" onClick={() => setConfirming("reject")} disabled={pending}>
+                  <ThumbsDown size={13} /> Reject
+                </Button>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Reject “{action.title}”?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Rejecting records the decision without changing any operational data. The
+                      recommendation stays visible in the incident history as rejected.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      className="border-danger bg-danger hover:bg-danger/90"
+                      onClick={() => decide("REJECTED")}
+                      disabled={pending}
+                    >
+                      {pending ? <Loader2 size={13} className="animate-spin" /> : <ThumbsDown size={13} />}
+                      Confirm rejection
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
           )}
         </div>

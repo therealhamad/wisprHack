@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 
 export function HandoverSummary({ summary }: { summary: string }) {
@@ -11,6 +12,7 @@ export function HandoverSummary({ summary }: { summary: string }) {
     try {
       await navigator.clipboard.writeText(summary);
       setCopied(true);
+      toast.success("Handover summary copied to clipboard");
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);

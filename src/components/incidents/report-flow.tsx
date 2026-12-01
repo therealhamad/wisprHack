@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Check, Loader2, Mic, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardKicker, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { EvidenceBadge } from "@/components/ui/evidence";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -25,7 +25,6 @@ export function ReportFlow({ employees }: { employees: EmployeeOption[] }) {
   const [step, setStep] = useState<"input" | "review">("input");
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [degraded, setDegraded] = useState(false);
   const [draft, setDraft] = useState<IncidentDraft | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -49,7 +48,6 @@ export function ReportFlow({ employees }: { employees: EmployeeOption[] }) {
       }
       const d = res.draft;
       setDraft(d);
-      setDegraded(Boolean(res.degraded));
       setTitle(d.extraction.title);
       setCategory(d.extraction.category);
       setDescription(d.extraction.description);
@@ -131,7 +129,7 @@ export function ReportFlow({ employees }: { employees: EmployeeOption[] }) {
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   rows={9}
-                  placeholder="e.g. Machine 3 has stopped because the bearing overheated. The 500-unit order for Friday is affected. We have another machine available, but maintenance needs to inspect it before we move production."
+                  placeholder=""
                   className="w-full resize-y rounded-md border border-line-strong bg-surface-sunken px-4 py-3.5 text-[15px] leading-relaxed shadow-inner placeholder:text-faint focus:border-accent focus:bg-surface focus:outline-none"
                 />
                 {pending ? (
@@ -168,16 +166,6 @@ export function ReportFlow({ employees }: { employees: EmployeeOption[] }) {
 
   return (
     <div className="space-y-4">
-      {degraded ? (
-        <div className="flex items-start gap-2 rounded-lg border border-warn/25 bg-warn-soft px-4 py-3 text-xs text-warn">
-          <AlertTriangle size={14} className="mt-0.5 shrink-0" />
-          <span>
-            The AI provider could not be reached, so a deterministic rule-based extraction was used.
-            Review the fields below carefully.
-          </span>
-        </div>
-      ) : null}
-
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Card>

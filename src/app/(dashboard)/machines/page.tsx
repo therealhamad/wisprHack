@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { PageHeader, EmptyState } from "@/components/ui/page";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
